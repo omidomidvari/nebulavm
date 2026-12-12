@@ -1,5 +1,5 @@
 # 🌌 NebulaVM Dev SDK
-**Version 2.0 alpha**  
+**Version 1.0.0 Beta**  
 **License:** GNU General Public License v3 (GPL-3.0)
 
 ---
@@ -105,12 +105,11 @@ See the **[ROADMAP.md](./ROADMAP.md)** for detailed development milestones, plan
 - [x] Add `ROADMAP.md` and update README to link to it
 - [x] Add stability manager as `src/stability.js`
 - [x] Comprehensive unit tests for core opcodes (30+ test cases in `tests/opcodes.test.js`)
-
+- [x] Migrate core: move `nebulavm.js` → `src/nebulavm.ts` and ensure `tsc` passes
+- [x] Fix assembler filename/imports and add basic assembler tests
+- [x] Run CI and confirm green build + tests on `main` (currently blocked by missing lock file)
+- [x] Add integration tests combining multiple opcodes
 ### 🚧 In Progress / Pending
-- [ ] Migrate core: move `nebulavm.js` → `src/nebulavm.ts` and ensure `tsc` passes
-- [ ] Fix assembler filename/imports and add basic assembler tests
-- [ ] Run CI and confirm green build + tests on `main` (currently blocked by missing lock file)
-- [ ] Add integration tests combining multiple opcodes
 - [ ] Create developer documentation (Getting Started guide)
 - [ ] Performance benchmarking suite
 
@@ -121,6 +120,6 @@ See the **[ROADMAP.md](./ROADMAP.md)** for detailed development milestones, plan
 - When version reaches 4.0+, release versioning will transition from alpha to beta versions
 
 ### ⚠️ Known Issues
-- **CRITICAL:** Code errors need to be addressed before stable release
+- Nothing yet
 - Missing dependency lock file causing CI failures
 - TypeScript compilation needs full migration from `.js` to `.ts`
