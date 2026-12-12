@@ -132,6 +132,5 @@ See the **[ROADMAP.md](./ROADMAP.md)** for detailed development milestones, plan
 - When version reaches 4.0+, release versioning will transition from alpha to beta versions
 
 ### ⚠️ Known Issues
-- Nothing yet
 - Missing dependency lock file causing CI failures
 - TypeScript compilation needs full migration from `.js` to `.ts`
