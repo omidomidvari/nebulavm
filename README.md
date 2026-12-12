@@ -1,7 +1,18 @@
 # 🌌 NebulaVM Dev SDK
 **Version 1.0.0 Beta**  
 **License:** GNU General Public License v3 (GPL-3.0)
-![Alttext]Nebulavm.png)
+<img src= "Nebulavm.png" width="600" />
+
+
+
+
+
+
+
+
+
+
+
 
 ---
 
