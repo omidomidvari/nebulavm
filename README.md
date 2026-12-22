@@ -68,11 +68,30 @@ The SDK is organized into a distributed file structure to separate the concerns 
 ## 🚀 Development Workflow
 
 ### 1. Installation & Setup
-Ensure you have Node.js installed. Initialize the SDK environment:
+Ensure Node.js is installed, then run these commands from the repository folder:
 ```bash
-npm install
-npm run dev # Starts the TypeScript compiler in watch mode
+npm ci
+npm run build
+npm test
 ```
+To start the TypeScript compiler in watch mode, run:
+```bash
+npm run dev
+```
+Stop the watcher with `Ctrl+C`. After changing compiler configuration, start it
+again with `npm run dev`.
+
+#### Troubleshooting TypeScript watch mode
+
+If watch mode reports `TS5055` for a declaration under `dist/` (“would
+overwrite input file”), make sure generated output and JavaScript test files
+are not TypeScript inputs. In `tsconfig.json`, use:
+```json
+"include": ["src/**/*.ts", "filemgr/**/*.ts", "main.ts", "nebulalaassembeler.js"],
+"exclude": ["node_modules", "dist", "tests"]
+```
+Then stop and restart the watcher. The tests still run with `npm test`; they do
+not need to be compiled by `tsc`.
 
 ### 2. Writing NVM Assembly
 Programs are written using a mnemonic-based syntax. 
