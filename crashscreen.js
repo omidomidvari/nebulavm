@@ -4,12 +4,13 @@ import { limitOutput } from './savemyeyes.js';
 export function triggerCrashScreen(message = 'NEBULA_SYSTEM_FAILURE', details = {}) {
   const fatalError = fatalErrorManagement.report(message, details);
   const errorDetails = fatalError.details;
+  const source = errorDetails.source ?? fatalError.source ?? 'unknown';
   const rendered = limitOutput([
     '',
     '',
     `Error: ${fatalError.message}`,
     fatalError.code ? `Code: ${fatalError.code}` : '',
-    fatalError.source !== 'unknown' ? `Source: ${fatalError.source}` : '',
+    source !== 'unknown' ? `Source: ${source}` : '',
     errorDetails.reason ? `Reason: ${errorDetails.reason}` : '',
     errorDetails.pc !== undefined ? `PC: ${errorDetails.pc}` : '',
     errorDetails.opcode !== undefined && errorDetails.opcode !== null ? `Opcode: ${errorDetails.opcode}` : '',

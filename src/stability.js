@@ -7,8 +7,18 @@
  * @module src/stability
  */
 
+function cloneState(value) {
+  if (value instanceof Uint8Array) return new Uint8Array(value);
+  if (Array.isArray(value)) return value.map(cloneState);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, cloneState(entry)]));
+  }
+  return value;
+}
+
 export class StabilityManager {
   constructor() {
+    this.startedAt = Date.now();
     this.metrics = {
       cycleCount: 0,
       errorCount: 0,
@@ -40,6 +50,9 @@ export class StabilityManager {
    * @param {number} cycleTimeMs - Time taken for the cycle in milliseconds
    */
   recordCycle(cycleTimeMs) {
+   if (!Number.isFinite(cycleTimeMs) || cycleTimeMs < 0) {
+     throw new RangeError('cycleTimeMs must be a finite non-negative number.');
+   }
     this.metrics.cycleCount++;
     this.metrics.lastCycleTime = cycleTimeMs;
 
@@ -63,8 +76,9 @@ export class StabilityManager {
    * @param {string} context - Additional context about the error
    */
   recordError(error, context = '') {
+    const timestamp = Date.now();
     const errorEntry = {
-      timestamp: Date.now(),
+      timestamp,
       message: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? error.stack : '',
       context,
@@ -72,6 +86,11 @@ export class StabilityManager {
     };
 
     this.errorBuffer.push(errorEntry);
+    this.errorBuffer = this.errorBuffer.filter(entry => timestamp - entry.timestamp < 1000);
+    const errorLimit = Math.max(1, this.thresholds.maxConsecutiveErrors);
+    if (this.errorBuffer.length > errorLimit) {
+      this.errorBuffer.splice(0, this.errorBuffer.length - errorLimit);
+    }
     this.state.errorLog.push(errorEntry);
     this.metrics.errorCount++;
 
@@ -90,8 +109,10 @@ export class StabilityManager {
    * @param {string} context - Additional context
    */
   recordCrash(crash, context = '') {
+    const timestamp = Date.now();
+    this.metrics.crashCount++;
     const crashEntry = {
-      timestamp: Date.now(),
+      timestamp,
       message: crash instanceof Error ? crash.message : String(crash),
       stack: crash instanceof Error ? crash.stack : '',
       context,
@@ -100,8 +121,12 @@ export class StabilityManager {
     };
 
     this.crashBuffer.push(crashEntry);
+    this.crashBuffer = this.crashBuffer.filter(entry => timestamp - entry.timestamp < 60000);
+    const crashLimit = Math.max(1, this.thresholds.maxCrashesPerMinute);
+    if (this.crashBuffer.length > crashLimit) {
+      this.crashBuffer.splice(0, this.crashBuffer.length - crashLimit);
+    }
     this.state.crashLog.push(crashEntry);
-    this.metrics.crashCount++;
     this.lastCrashTimestamp = crashEntry.timestamp;
 
     // Keep crash log size bounded
@@ -155,7 +180,7 @@ export class StabilityManager {
   createSnapshot(vmState) {
     this.state.lastStableSnapshot = {
       timestamp: Date.now(),
-      vmState: JSON.parse(JSON.stringify(vmState)), // Deep copy
+      vmState: cloneState(vmState),
       metrics: { ...this.metrics },
     };
   }
@@ -170,9 +195,7 @@ export class StabilityManager {
     }
 
     return {
-      vmState: JSON.parse(
-        JSON.stringify(this.state.lastStableSnapshot.vmState)
-      ),
+      vmState: cloneState(this.state.lastStableSnapshot.vmState),
       timestamp: this.state.lastStableSnapshot.timestamp,
     };
   }
@@ -211,7 +234,8 @@ export class StabilityManager {
    * @returns {array} Error log entries
    */
   getErrorHistory(limit = 50) {
-    return this.state.errorLog.slice(-limit);
+    const count = this.validateHistoryLimit(limit);
+    return count === 0 ? [] : this.state.errorLog.slice(-count);
   }
 
   /**
@@ -220,7 +244,15 @@ export class StabilityManager {
    * @returns {array} Crash log entries
    */
   getCrashHistory(limit = 20) {
-    return this.state.crashLog.slice(-limit);
+    const count = this.validateHistoryLimit(limit);
+    return count === 0 ? [] : this.state.crashLog.slice(-count);
+  }
+
+  validateHistoryLimit(limit) {
+    if (!Number.isSafeInteger(limit) || limit < 0) {
+      throw new RangeError('History limit must be a non-negative safe integer.');
+    }
+    return limit;
   }
 
   /**
@@ -245,6 +277,7 @@ export class StabilityManager {
     this.errorBuffer = [];
     this.crashBuffer = [];
     this.lastCrashTimestamp = 0;
+    this.startedAt = Date.now();
   }
 
   /**
@@ -252,7 +285,23 @@ export class StabilityManager {
    * @param {object} newThresholds - Threshold overrides
    */
   setThresholds(newThresholds) {
-    this.thresholds = { ...this.thresholds, ...newThresholds };
+    if (!newThresholds || typeof newThresholds !== 'object' || Array.isArray(newThresholds)) {
+      throw new TypeError('Thresholds must be an object.');
+    }
+    for (const key of Object.keys(newThresholds)) {
+      if (!Object.hasOwn(this.thresholds, key)) {
+        throw new TypeError(`Unknown stability threshold "${key}".`);
+      }
+    }
+    const next = { ...this.thresholds, ...newThresholds };
+    for (const key of Object.keys(this.thresholds)) {
+      const value = next[key];
+      if (!Number.isFinite(value) ||
+        (key === 'maxCycleTimeMs' ? value < 0 : !Number.isInteger(value) || value < 1)) {
+        throw new RangeError(`${key} must be a finite ${key === 'maxCycleTimeMs' ? 'non-negative number' : 'positive integer'}.`);
+      }
+    }
+    this.thresholds = next;
   }
 
   /**
@@ -260,12 +309,11 @@ export class StabilityManager {
    * @returns {object} Comprehensive stability report
    */
   generateReport() {
-    const uptime = this.metrics.cycleCount > 0
-      ? (Date.now() - (this.lastCrashTimestamp || Date.now())) / 1000
-      : 0;
+    const now = Date.now();
+    const uptime = Math.max(0, (now - this.startedAt) / 1000);
 
     return {
-      timestamp: Date.now(),
+      timestamp: now,
       status: this.state.isStable ? 'STABLE' : 'UNSTABLE',
       metrics: this.getMetrics(),
       uptime: uptime.toFixed(2),

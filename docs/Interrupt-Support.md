@@ -2,16 +2,18 @@
 
 ## Overview
 
-NebulaVM now includes a **priority-based interrupt controller** that allows your programs to respond to hardware triggers without continuous polling. Interrupts are hardware signals that pause normal execution to handle time-critical events like keyboard input, timers, or I/O completion.
+NebulaVM includes an interrupt controller for callbacks raised by host code.
+It queues interrupt IDs and dispatches matching handlers at the beginning of a
+VM step. The controller does not itself provide timer, keyboard, mouse, or
+other hardware input sources.
 
 ## Architecture
 
 ### Interrupt Controller
 
 The `InterruptController` manages:
-- **Handler Registration** - Register custom interrupt handlers with priority levels
+- **Handler Registration** - Register a callback for an interrupt ID
 - **Interrupt Queue** - Manages pending interrupts in FIFO order
-- **Priority Sorting** - Higher priority handlers execute first
 - **Global Enable/Disable** - Control all interrupts at once
 
 ### Interrupt Types
@@ -34,19 +36,19 @@ Predefined interrupt types via the `InterruptType` enum:
 ### 1. Register an Interrupt Handler
 
 ```typescript
-import { NebulaVM } from './nebulavm.js';
+import { NebulaVM } from './dist/src/nebulavm.js';
 import { InterruptType } from './src/interrupt.js';
 
 const vm = new NebulaVM();
 const interruptCtrl = vm.getInterruptController();
 
-// Register a handler with priority (0-255)
+// Register a handler for the timer interrupt ID
 const handlerId = interruptCtrl.registerHandler(
-    100,  // priority (higher = executed first)
+    InterruptType.TIMER,
     (vm) => {
         console.log('Interrupt handled!');
         // Your interrupt logic here
-        vm.regs.a = 42; // Modify registers if needed
+        // Keep host-side handling here; VM registers are not a public API.
     }
 );
 ```
@@ -61,6 +63,9 @@ vm.raiseInterrupt(InterruptType.TIMER);
 // Or via global (when exposed)
 globalThis.raiseInterrupt(InterruptType.KEYBOARD);
 ```
+
+The `SEI` and `CLI` instructions enable and disable interrupt dispatch; they
+do not raise interrupts by themselves.
 
 From NVM Assembly:
 ```asm
@@ -88,52 +93,41 @@ CLI
 const vm = new NebulaVM();
 const interruptCtrl = vm.getInterruptController();
 
-// Register a timer handler
-interruptCtrl.registerHandler(100, (vm) => {
-    // Flash LED on every timer tick
-    vm.mem[0xFF] = vm.mem[0xFF] === 0 ? 255 : 0;
+// Register a handler for a host-generated event
+interruptCtrl.registerHandler(InterruptType.TIMER, (vm) => {
+    console.log('Timer event handled at cycle', vm.getState().cycleCount);
 });
 
-// Simulate timer ticks
+// Host code is responsible for producing timer events and advancing the VM.
 setInterval(() => {
     vm.raiseInterrupt(InterruptType.TIMER);
+    vm.step();
 }, 16); // ~60 FPS
-
-// Run VM
-function loop() {
-    vm.step(); // Interrupts processed automatically
-    requestAnimationFrame(loop);
-}
-loop();
 ```
 
-## Example: Keyboard + Mouse Handlers
+## Example: Host input events
 
 ```typescript
 const vm = new NebulaVM();
 const interruptCtrl = vm.getInterruptController();
 
-// Keyboard handler (high priority)
-interruptCtrl.registerHandler(200, (vm) => {
-    console.log('Key pressed!');
-    vm.raiseInterrupt(InterruptType.KEYBOARD);
+// Keyboard handler
+interruptCtrl.registerHandler(InterruptType.KEYBOARD, (vm) => {
+    console.log('Keyboard event handled at cycle', vm.getState().cycleCount);
 });
 
-// Mouse handler (lower priority)
-interruptCtrl.registerHandler(100, (vm) => {
-    console.log('Mouse moved!');
-    const mouseX = vm.mem[0xFA];
-    const mouseY = vm.mem[0xFB];
+// Mouse handler
+interruptCtrl.registerHandler(InterruptType.MOUSE, (vm) => {
+    console.log('Mouse event handled at cycle', vm.getState().cycleCount);
 });
 
-// Trigger from events
+// These listeners raise events only; they do not write input data into VM
+// memory. The application must also schedule calls to vm.step().
 document.addEventListener('keydown', () => {
     vm.raiseInterrupt(InterruptType.KEYBOARD);
 });
 
 document.addEventListener('mousemove', (e) => {
-    vm.mem[0xFA] = e.clientX & 0xFF;
-    vm.mem[0xFB] = e.clientY & 0xFF;
     vm.raiseInterrupt(InterruptType.MOUSE);
 });
 ```
@@ -142,11 +136,12 @@ document.addEventListener('mousemove', (e) => {
 
 ### `InterruptController` Methods
 
-#### `registerHandler(priority, callback): number`
-Register a new interrupt handler.
-- **priority** (0-255): Higher values = higher priority
+#### `registerHandler(interruptId, callback): number`
+Register a handler for an interrupt source.
+- **interruptId**: The ID passed to `raiseInterrupt`.
 - **callback**: Function that receives the VM instance
 - **Returns**: Handler ID for later management
+Only the first registered, enabled handler matching an interrupt ID is invoked.
 
 #### `unregisterHandler(handlerId): boolean`
 Remove a registered handler.
@@ -161,7 +156,7 @@ Globally enable/disable all interrupts.
 Trigger an interrupt.
 
 #### `processPendingInterrupts(vm): void`
-**Called automatically** during `vm.step()`. Executes all pending handlers in priority order.
+**Called automatically** during `vm.step()`. Processes the interrupts that were queued before the step began, in FIFO order. Interrupts raised by a handler wait until the next step.
 
 #### `getCurrentInterrupt(): number | null`
 Get the ID of the interrupt currently being processed.
@@ -193,31 +188,26 @@ Trigger an interrupt on this VM.
    - Returns control to caller
 
 2. **Handler Execution** - Handlers are:
-   - Sorted by priority (highest first)
    - Executed synchronously
+   - Matched by interrupt ID; the first registered enabled matching handler runs
    - Can modify VM state (registers, memory)
    - Can raise additional interrupts
 
 3. **Interrupt Queue** - Interrupts are:
    - Queued in FIFO order
    - Processed immediately on next `vm.step()`
-   - Skipped if `interruptsEnabled = false`
+   - Deferred if interrupts are disabled after being queued; events raised
+     while disabled are ignored
 
-### Priority System
+### Dispatch Order
 
-Handlers with higher priority values execute first:
-```
-Priority 255: ████████████████ (Highest - executes first)
-Priority 200: ████████████
-Priority 100: ████████
-Priority 0:   ████ (Lowest - executes last)
-```
+Pending interrupts are processed in FIFO order. If an interrupt is raised while a handler is running, it is left queued for the next VM step.
 
 ## Best Practices
 
 1. **Keep handlers fast** - Interrupt handlers should complete quickly to avoid blocking the main loop.
 
-2. **Use appropriate priorities** - Critical handlers (like keyboard input) should have higher priority.
+2. **Register matching IDs** - The ID passed to `registerHandler` must match the ID passed to `raiseInterrupt`.
 
 3. **Enable/disable wisely** - Use `SEI`/`CLI` opcodes to control interrupts during critical sections.
 

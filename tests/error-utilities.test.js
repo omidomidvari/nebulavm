@@ -5,6 +5,7 @@ import { countAscii, limitOutput } from '../savemyeyes.js';
 import { ErrorLimit } from '../errorlimit.js';
 import { reportBeyondFatalError, resetBeyondFatalErrorForTests } from '../beyondfatalerror.js';
 import { FatalErrorManagement } from '../fatalerrormanagemt.js';
+import { triggerCrashScreen } from '../crashscreen.js';
 
 test('bytecode checker accepts valid instructions and rejects malformed programs', () => {
   assert.equal(checkCorruptedFile(new Uint8Array([0x01, 42, 0x00])).valid, true);
@@ -41,4 +42,18 @@ test('fatal manager records bounded, subscribable errors; fallback reports once'
   assert.equal(reportBeyondFatalError(new Error('fallback')), true);
   assert.equal(reportBeyondFatalError(new Error('again')), false);
   resetBeyondFatalErrorForTests();
+});
+
+test('crash screen displays source from fatal-error details', () => {
+  const originalError = console.error;
+  let output = '';
+  console.error = (message) => { output = String(message); };
+  try {
+    triggerCrashScreen('failure', { source: 'main.ts' });
+  } finally {
+    console.error = originalError;
+  }
+
+  assert.match(output, /Source: main\.ts/);
+  assert.doesNotMatch(output, /Source: undefined/);
 });

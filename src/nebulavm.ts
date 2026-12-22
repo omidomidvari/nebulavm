@@ -49,6 +49,9 @@ export class NebulaVM {
     private maxHistorySize: number;
 
     constructor(memSize: number = 256, enableDebug: boolean = false) {
+        if (!Number.isInteger(memSize) || memSize < 1 || memSize > 256) {
+            throw new RangeError('memSize must be an integer from 1 to 256.');
+        }
         this.memSize = memSize;
         this.mem = new Uint8Array(memSize);
         this.regs = {
@@ -90,11 +93,25 @@ export class NebulaVM {
     }
 
     step(): void {
-        this.interruptController.processPendingInterrupts(this);
+        // Dispatch queued hardware events before fetching the next instruction.
+        try {
+            this.interruptController.processPendingInterrupts(this);
+        } catch (error) {
+            if (this.enableDebug) {
+                this.debug(`Interrupt error: ${error instanceof Error ? error.message : String(error)}`);
+            }
+            this.halted = true;
+            return;
+        }
 
         if (this.halted) return;
 
         const currentPC = this.regs.pc;
+        if (!Number.isInteger(currentPC) || currentPC < 0 || currentPC >= this.memSize) {
+            if (this.enableDebug) this.debug(`Program counter out of bounds: ${currentPC}`);
+            this.halted = true;
+            return;
+        }
         const op = this.mem[this.regs.pc++];
 
         if (this.enableDebug) {
@@ -104,6 +121,12 @@ export class NebulaVM {
         this.recordExecution(currentPC, op);
 
         try {
+            if ([0x01, 0x02, 0x06, 0x07, 0x12, 0x13, 0x14].includes(op) && this.regs.pc >= this.memSize) {
+                if (this.enableDebug) this.debug(`Missing operand for opcode 0x${op.toString(16).padStart(2, '0')}`);
+                this.halted = true;
+                this.cycleCount++;
+                return;
+            }
             switch (op) {
                 case 0x00: this.instr_HLT(); break;
                 case 0x01: this.instr_LDA(); break;
@@ -134,6 +157,7 @@ export class NebulaVM {
                     if (this.enableDebug) {
                         this.debug(`Invalid opcode: 0x${op.toString(16).padStart(2, '0')}`);
                     }
+                    this.halted = true;
             }
         } catch (error) {
             if (this.enableDebug) {
@@ -146,6 +170,9 @@ export class NebulaVM {
     }
 
     run(maxCycles: number = 10000): ExecutionResult {
+        if (!Number.isSafeInteger(maxCycles) || maxCycles < 0) {
+            throw new RangeError('maxCycles must be a non-negative safe integer.');
+        }
         let cycles = 0;
         while (!this.halted && cycles < maxCycles) {
             this.step();

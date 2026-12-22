@@ -1,31 +1,45 @@
-const errorCode = 10000;
+export const FATAL_ERROR_CODE = 10000;
 
-const fatalErrorCheck = errorCode;
+export let fatalErrorDetected = false;
+export let screenError = false;
 
-// fatal error check
-let fatalErrorDetected = false;
-let screenError = false;
+export class NormalizedFatalError extends Error {
+  constructor(error, details = {}) {
+    super(error instanceof Error ? error.message : String(error));
+    this.name = error instanceof Error ? error.name : 'FatalError';
+    this.code = details.code ?? error?.code ?? FATAL_ERROR_CODE;
+    this.details = details;
+    this.stack = error instanceof Error ? error.stack : new Error(this.message).stack;
+  }
 
-if (fatalErrorCheck === 10000) {
-  fatalErrorDetected = true;
-}
-
-// error message function
-function fatalErrorMessage(timeout) {
-  if (fatalErrorDetected) {
-    setTimeout(() => {
-      console.error('Fatal error detected. Please check the error code and resolve the issue.');
-      screenError = true;
-      console.log('Screen error status:', screenError);
-    }, timeout);
-  } else {
-    console.log('No fatal errors detected.');
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      code: this.code,
+      details: this.details,
+      stack: this.stack,
+    };
   }
 }
 
-fatalErrorMessage(2000);
-setTimeout(() => {
-  console.clear();
-}, 7000);
+export function checkFatalError(errorCode = FATAL_ERROR_CODE) {
+  fatalErrorDetected = errorCode === FATAL_ERROR_CODE;
+  return fatalErrorDetected;
+}
 
-module.exports = { screenError };
+export function fatalErrorMessage(timeout = 0) {
+  if (!fatalErrorDetected) return false;
+  setTimeout(() => {
+    screenError = true;
+    console.error('Fatal error detected. Please check the error code and resolve the issue.');
+  }, timeout);
+  return true;
+}
+
+export function normalizeFatalError(error, details = {}) {
+  if (error instanceof NormalizedFatalError) return error;
+  const normalized = new NormalizedFatalError(error, details);
+  checkFatalError(normalized.code);
+  return normalized;
+}

@@ -1,14 +1,22 @@
-import { NebulaMath } from './math.js';
-
 export class UIEngine {
     private ctx: CanvasRenderingContext2D;
     
     constructor(canvasId: string) {
-        const canvas = document.getElementById(canvasId) as HTMLCanvasElement;
-        this.ctx = canvas.getContext('2d')!;
+        const canvas = document.getElementById(canvasId);
+        if (!canvas || typeof HTMLCanvasElement === 'undefined' || !(canvas instanceof HTMLCanvasElement)) {
+            throw new Error(`Canvas element "${canvasId}" was not found.`);
+        }
+        const context = canvas.getContext('2d');
+        if (!context) {
+            throw new Error(`Canvas element "${canvasId}" does not support 2D rendering.`);
+        }
+        this.ctx = context;
     }
 
     render(memory: Uint8Array) {
+        if (!(memory instanceof Uint8Array) || memory.length < 256) {
+            throw new TypeError('UIEngine.render() expects at least 256 bytes of VM memory.');
+        }
         // Clear frame
         this.ctx.fillStyle = '#000';
         this.ctx.fillRect(0, 0, 256, 256);

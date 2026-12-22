@@ -1,4 +1,4 @@
-import { InterruptController } from './src/interrupt.js';
+import { InterruptController } from './src/interrupt-runtime.js';
 
 /**
  * NebulaVM - A high-performance 8-bit virtual machine
@@ -6,6 +6,9 @@ import { InterruptController } from './src/interrupt.js';
  */
 export class NebulaVM {
     constructor(memSize = 256, enableDebug = false) {
+        if (!Number.isInteger(memSize) || memSize < 1 || memSize > 256) {
+            throw new RangeError('memSize must be an integer from 1 to 256.');
+        }
         this.memSize = memSize;
         this.mem = new Uint8Array(memSize);
         this.regs = {
@@ -52,11 +55,24 @@ export class NebulaVM {
      */
     step() {
         // Process any pending interrupts before executing instruction
-        this.interruptController.processPendingInterrupts(this);
+        try {
+            this.interruptController.processPendingInterrupts(this);
+        } catch (error) {
+            if (this.enableDebug) {
+                this.debug(`Interrupt error: ${error instanceof Error ? error.message : String(error)}`);
+            }
+            this.halted = true;
+            return;
+        }
 
         if (this.halted) return;
 
         const currentPC = this.regs.pc;
+        if (!Number.isInteger(currentPC) || currentPC < 0 || currentPC >= this.memSize) {
+            if (this.enableDebug) this.debug(`Program counter out of bounds: ${currentPC}`);
+            this.halted = true;
+            return;
+        }
         const op = this.mem[this.regs.pc++];
 
         if (this.enableDebug) {
@@ -67,6 +83,12 @@ export class NebulaVM {
         this.recordExecution(currentPC, op);
 
         try {
+            if ([0x01, 0x02, 0x06, 0x07, 0x12, 0x13, 0x14].includes(op) && this.regs.pc >= this.memSize) {
+                if (this.enableDebug) this.debug(`Missing operand for opcode 0x${op.toString(16).padStart(2, '0')}`);
+                this.halted = true;
+                this.cycleCount++;
+                return;
+            }
             switch (op) {
                 case 0x00: this.instr_HLT(); break;
                 case 0x01: this.instr_LDA(); break;
@@ -97,6 +119,7 @@ export class NebulaVM {
                     if (this.enableDebug) {
                         this.debug(`Invalid opcode: 0x${op.toString(16).padStart(2, '0')}`);
                     }
+                    this.halted = true;
             }
         } catch (error) {
             if (this.enableDebug) {
@@ -112,6 +135,9 @@ export class NebulaVM {
      * Run until HALT or max cycles reached
      */
     run(maxCycles = 10000) {
+        if (!Number.isSafeInteger(maxCycles) || maxCycles < 0) {
+            throw new RangeError('maxCycles must be a non-negative safe integer.');
+        }
         let cycles = 0;
         while (!this.halted && cycles < maxCycles) {
             this.step();
@@ -135,12 +161,14 @@ export class NebulaVM {
     instr_LDA() {
         const val = this.mem[this.regs.pc++];
         this.regs.a = val;
+        this.updateZeroFlag(this.regs.a);
         if (this.enableDebug) this.debug(`LDA 0x${val.toString(16).padStart(2, '0')} -> A`);
     }
 
     instr_LDB() {
         const val = this.mem[this.regs.pc++];
         this.regs.b = val;
+        this.updateZeroFlag(this.regs.b);
         if (this.enableDebug) this.debug(`LDB 0x${val.toString(16).padStart(2, '0')} -> B`);
     }
 
@@ -161,8 +189,10 @@ export class NebulaVM {
     }
 
     instr_CMP() {
-        this.updateZeroFlag(this.regs.a);
-        if (this.enableDebug) this.debug(`CMP: A=0x${this.regs.a.toString(16).padStart(2, '0')}, ZF=${this.regs.zf}`);
+        const result = this.regs.a - this.regs.b;
+        this.regs.cf = result < 0 ? 1 : 0;
+        this.updateZeroFlag(result & 0xFF);
+        if (this.enableDebug) this.debug(`CMP: A=0x${this.regs.a.toString(16).padStart(2, '0')}, B=0x${this.regs.b.toString(16).padStart(2, '0')}, ZF=${this.regs.zf}`);
     }
 
     instr_JZ() {

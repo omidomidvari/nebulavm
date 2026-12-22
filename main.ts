@@ -1,4 +1,5 @@
 import { NebulaVM } from './src/nebulavm.js';
+import { InterruptType } from './src/interrupt.js';
 import { NebulaAssembler } from './nebulalaassembeler.js';
 import { UIEngine } from './src/uiengine.js';
 import { FileEngine } from './filemgr/fileengine.js';
@@ -14,8 +15,8 @@ const vm = new NebulaVM();
 const ui = new UIEngine('screen');
 const interruptCtrl = vm.getInterruptController();
 
-interruptCtrl.registerHandler(100, () => console.log('Timer interrupt fired!'));
-interruptCtrl.registerHandler(150, () => console.log('Keyboard interrupt fired!'));
+interruptCtrl.registerHandler(InterruptType.TIMER, () => console.log('Timer interrupt fired!'));
+interruptCtrl.registerHandler(InterruptType.KEYBOARD, () => console.log('Keyboard interrupt fired!'));
 
 const programSource = `
   LDA 0

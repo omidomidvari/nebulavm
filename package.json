@@ -2,6 +2,11 @@
   "name": "nebulavm-sdk",
   "version": "1.0.0",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/omidomidvari/nebulavm.git"
+  },
+  "license": "GPL-3.0",
   "scripts": {
     "dev": "tsc --watch",
     "build": "tsc",
