@@ -5,6 +5,11 @@ import { FileEngine } from './filemgr/fileengine.js';
 import { assertValidProgram } from './corruptedfilechecker.js';
 import { triggerCrashScreen } from './crashscreen.js';
 
+declare global {
+  var nebulavm: NebulaVM;
+  var raiseInterrupt: (id: number) => void;
+}
+
 const vm = new NebulaVM();
 const ui = new UIEngine('screen');
 const interruptCtrl = vm.getInterruptController();
