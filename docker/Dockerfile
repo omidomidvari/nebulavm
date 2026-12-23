@@ -6,6 +6,8 @@ COPY . .
 RUN npm run build && npm test
 
 FROM node:22-slim
+LABEL org.opencontainers.image.title="NebulaVM Docker executable"
+LABEL org.opencontainers.image.version="1.0.0-alpha"
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/cli.js /app/cli.js

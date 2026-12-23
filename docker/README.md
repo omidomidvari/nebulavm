@@ -1,5 +1,7 @@
 # NebulaVM Docker executable
 
+**Docker version:** 1.0.0 Alpha
+
 Build from the repository root:
 
 ```bash
