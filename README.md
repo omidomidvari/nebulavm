@@ -26,6 +26,19 @@ npm run dev
 
 Stop the watcher with `Ctrl+C`.
 
+## Docker executable
+
+Build and run NebulaVM as a container:
+
+```bash
+docker build -f docker/Dockerfile -t nebulavm:local .
+docker run --rm nebulavm:local --json --program "LDA 40\nLDB 2\nADD\nHLT"
+```
+
+Published Docker image archives are attached to GitHub Releases. Import one
+with `docker load -i nebulavm-docker.tar`, then run it with
+`docker run --rm nebulavm:<tag> --help`.
+
 ### Troubleshooting TypeScript watch mode
 
 If watch mode reports `TS5055` for a declaration under `dist/` (“would
