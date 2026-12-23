@@ -2,8 +2,17 @@ export class UIEngine {
     private ctx: CanvasRenderingContext2D;
     
     constructor(canvasId: string) {
+        if (typeof canvasId !== 'string' || canvasId.length === 0) {
+            throw new TypeError('UIEngine expects a non-empty canvas element ID.');
+        }
+        if (typeof document === 'undefined') {
+            throw new Error('UIEngine requires a browser document.');
+        }
+        if (typeof HTMLCanvasElement === 'undefined') {
+            throw new Error('UIEngine requires browser HTMLCanvasElement support.');
+        }
         const canvas = document.getElementById(canvasId);
-        if (!canvas || typeof HTMLCanvasElement === 'undefined' || !(canvas instanceof HTMLCanvasElement)) {
+        if (!canvas || !(canvas instanceof HTMLCanvasElement)) {
             throw new Error(`Canvas element "${canvasId}" was not found.`);
         }
         const context = canvas.getContext('2d');

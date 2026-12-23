@@ -2,9 +2,23 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { UIEngine } from '../dist/src/uiengine.js';
 
+test('UIEngine reports when used outside a browser document', () => {
+  const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const originalCanvas = Object.getOwnPropertyDescriptor(globalThis, 'HTMLCanvasElement');
+  if (originalDocument) delete globalThis.document;
+  if (originalCanvas) delete globalThis.HTMLCanvasElement;
+  try {
+    assert.throws(() => new UIEngine('screen'), /requires a browser document/);
+  } finally {
+    if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument);
+    if (originalCanvas) Object.defineProperty(globalThis, 'HTMLCanvasElement', originalCanvas);
+  }
+});
+
 test('UIEngine reports missing canvas and unavailable rendering context', () => {
   const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
   const originalCanvas = Object.getOwnPropertyDescriptor(globalThis, 'HTMLCanvasElement');
+  assert.throws(() => new UIEngine(''), /non-empty canvas element ID/);
   globalThis.HTMLCanvasElement = class HTMLCanvasElement {
     getContext() { return null; }
   };
