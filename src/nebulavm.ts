@@ -47,6 +47,7 @@ export class NebulaVM {
     private debugLog: string[];
     private executionHistory: ExecutionSnapshot[];
     private maxHistorySize: number;
+    private programLength: number;
 
     constructor(memSize: number = 256, enableDebug: boolean = false) {
         if (!Number.isInteger(memSize) || memSize < 1 || memSize > 256) {
@@ -68,7 +69,9 @@ export class NebulaVM {
         this.enableDebug = enableDebug;
         this.debugLog = [];
         this.executionHistory = [];
+        this.programLength = 0;
         this.maxHistorySize = 100;
+        this.programLength = 0;
     }
 
     flash(bytes: Uint8Array): void {
@@ -86,6 +89,7 @@ export class NebulaVM {
         this.cycleCount = 0;
         this.debugLog = [];
         this.executionHistory = [];
+        this.programLength = bytes.length;
 
         if (this.enableDebug) {
             this.debug(`Program flashed: ${bytes.length} bytes`);
@@ -121,7 +125,8 @@ export class NebulaVM {
         this.recordExecution(currentPC, op);
 
         try {
-            if ([0x01, 0x02, 0x06, 0x07, 0x12, 0x13, 0x14].includes(op) && this.regs.pc >= this.memSize) {
+            if ([0x01, 0x02, 0x06, 0x07, 0x12, 0x13, 0x14].includes(op) &&
+                (this.regs.pc >= this.memSize || this.regs.pc >= this.programLength)) {
                 if (this.enableDebug) this.debug(`Missing operand for opcode 0x${op.toString(16).padStart(2, '0')}`);
                 this.halted = true;
                 this.cycleCount++;
@@ -232,6 +237,11 @@ export class NebulaVM {
     private instr_JZ(): void {
         const addr = this.mem[this.regs.pc++];
         if (this.regs.zf) {
+            if (addr >= this.memSize) {
+                if (this.enableDebug) this.debug(`JZ: Jump address out of bounds: 0x${addr.toString(16).padStart(2, '0')}`);
+                this.halted = true;
+                return;
+            }
             this.regs.pc = addr;
             if (this.enableDebug) this.debug(`JZ: Jump to 0x${addr.toString(16).padStart(2, '0')} (taken)`);
         } else if (this.enableDebug) {
@@ -241,6 +251,11 @@ export class NebulaVM {
 
     private instr_JMP(): void {
         const addr = this.mem[this.regs.pc++];
+        if (addr >= this.memSize) {
+            if (this.enableDebug) this.debug(`JMP: Jump address out of bounds: 0x${addr.toString(16).padStart(2, '0')}`);
+            this.halted = true;
+            return;
+        }
         this.regs.pc = addr;
         if (this.enableDebug) this.debug(`JMP: Unconditional jump to 0x${addr.toString(16).padStart(2, '0')}`);
     }

@@ -52,3 +52,29 @@ test('both VM implementations stop cleanly when an interrupt handler throws', ()
     assert.equal(vm.getState().pc, 0);
   }
 });
+
+test('both VM implementations halt immediately on missing operands and out-of-range jumps', () => {
+  for (const VM of [LegacyVM, TypedVM]) {
+    for (const program of [
+      [0x01],
+      [0x02],
+      [0x06],
+      [0x07],
+      [0x12],
+      [0x13],
+      [0x14],
+      [0x07, 20],
+    ]) {
+      const vm = new VM(8);
+      vm.flash(new Uint8Array(program));
+      const result = vm.run(10);
+      assert.equal(result.halted, true);
+      assert.ok(result.cyclesRun < 10);
+    }
+
+    const vm = new VM(8);
+    vm.flash(new Uint8Array([0x01, 0, 0x06, 20]));
+    vm.run(10);
+    assert.equal(vm.getState().halted, true);
+  }
+});
