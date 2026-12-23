@@ -29,3 +29,20 @@ test('file engine round-trips empty, small, and large byte arrays', () => {
     else delete globalThis.localStorage;
   }
 });
+
+test('file engine validates names and byte-array data', () => {
+  assert.throws(() => FileEngine.save('', new Uint8Array()), /non-empty string/);
+  assert.throws(() => FileEngine.save('bad', [1, 2, 3]), /Uint8Array/);
+  assert.throws(() => FileEngine.load(''), /non-empty string/);
+});
+
+test('file engine reports missing browser storage clearly', () => {
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  if (originalStorage) delete globalThis.localStorage;
+  try {
+    assert.throws(() => FileEngine.save('boot', new Uint8Array()), /browser localStorage/);
+    assert.throws(() => FileEngine.load('boot'), /browser localStorage/);
+  } finally {
+    if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage);
+  }
+});
