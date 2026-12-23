@@ -12,7 +12,6 @@ declare global {
 }
 
 const vm = new NebulaVM();
-const ui = new UIEngine('screen');
 const interruptCtrl = vm.getInterruptController();
 
 interruptCtrl.registerHandler(InterruptType.TIMER, () => console.log('Timer interrupt fired!'));
@@ -28,14 +27,15 @@ const programSource = `
 `;
 
 const bin = assertValidProgram(NebulaAssembler.compile(programSource), 256);
-FileEngine.save('boot', bin);
 vm.flash(bin);
 
-function loop() {
+function loop(ui: UIEngine) {
   try {
     vm.step();
     ui.render(vm.getState().memory);
-    if (typeof requestAnimationFrame === 'function' && !vm.getState().halted) requestAnimationFrame(loop);
+    if (typeof requestAnimationFrame === 'function' && !vm.getState().halted) {
+      requestAnimationFrame(() => loop(ui));
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     triggerCrashScreen('NEBULA_SYSTEM_FAILURE', {
@@ -45,7 +45,11 @@ function loop() {
   }
 }
 
-if (typeof window !== 'undefined') loop();
+if (typeof window !== 'undefined') {
+  FileEngine.save('boot', bin);
+  const ui = new UIEngine('screen');
+  loop(ui);
+}
 
 (globalThis).nebulavm = vm;
 (globalThis).raiseInterrupt = (id) => vm.raiseInterrupt(id);
