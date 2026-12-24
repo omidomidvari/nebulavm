@@ -4,9 +4,38 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/omidomidvari/nebulavm.git"
+    "url": "git+https://github.com/omidomidvari/nebulavm.git"
   },
   "license": "GPL-3.0",
+  "files": [
+    "dist/",
+    "nebulavm.js",
+    "nebulalaassembeler.js",
+    "src/interrupt-runtime.js",
+    "cli.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/src/nebulavm.d.ts",
+      "import": "./dist/src/nebulavm.js"
+    },
+    "./vm": {
+      "types": "./dist/src/nebulavm.d.ts",
+      "import": "./dist/src/nebulavm.js"
+    },
+    "./assembler": {
+      "types": "./dist/nebulalaassembeler.d.ts",
+      "import": "./nebulalaassembeler.js"
+    }
+  },
+  "bin": {
+    "nebula-vm": "cli.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "tsc --watch",
     "build": "tsc",

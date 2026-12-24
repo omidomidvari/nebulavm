@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 
 import { readFileSync } from 'node:fs';
+import { realpathSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { NebulaAssembler } from './nebulalaassembeler.js';
 import { NebulaVM } from './nebulavm.js';
 
@@ -98,6 +101,6 @@ export function runCli(argv = process.argv.slice(2), io = process) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   process.exitCode = runCli();
 }

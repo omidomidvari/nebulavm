@@ -56,8 +56,8 @@ not need to be compiled by `tsc`.
 ## Assemble and run a program
 
 ```js
-import { NebulaAssembler } from './nebulalaassembeler.js';
-import { NebulaVM } from './dist/src/nebulavm.js';
+import { NebulaAssembler } from 'nebulavm-sdk/assembler';
+import { NebulaVM } from 'nebulavm-sdk';
 
 const program = NebulaAssembler.compile(`
   LDA 40
