@@ -70,6 +70,10 @@ export const NebulaAssembler = {
             }
         }
 
+        if (parsedInstructions.length === 0) {
+            throw new SyntaxError('Assembly source must contain at least one instruction.');
+        }
+
         const binary = [];
         for (const { name, instruction, operand, line } of parsedInstructions) {
             binary.push(instruction.opcode);

@@ -86,3 +86,21 @@ test('exporter rejects invalid assembly before creating output', async () => {
     rmSync(cwd, { recursive: true, force: true });
   }
 });
+
+test('exporter rejects empty assembly before creating output', async () => {
+  const cwd = mkdtempSync(path.join(os.tmpdir(), 'nebula-empty-export-'));
+  try {
+    writeFileSync(path.join(cwd, 'empty.asm'), '');
+    await assert.rejects(
+      exportDeployment('docker', {
+        cwd,
+        stdin: Readable.from(['empty.asm\n']),
+        stdout: captureStream().stream,
+      }),
+      /at least one instruction/,
+    );
+    assert.deepEqual(readdirSync(cwd), ['empty.asm']);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});

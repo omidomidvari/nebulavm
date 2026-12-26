@@ -42,7 +42,8 @@
     "dev": "tsc --watch",
     "build": "tsc",
     "test": "npm run build && node --test tests/*.test.js",
-    "start": "node cli.js"
+    "start": "node cli.js",
+    "publish:beta": "npm publish --tag beta"
   },
   "devDependencies": {
     "typescript": "^5.0.0"

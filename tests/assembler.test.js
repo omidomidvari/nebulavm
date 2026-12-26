@@ -28,6 +28,13 @@ test('assembler rejects unknown instructions, missing operands, and invalid byte
   assert.throws(() => NebulaAssembler.compile('STA 256'), RangeError);
 });
 
+test('assembler rejects empty or comment-only source', () => {
+  assert.throws(
+    () => NebulaAssembler.compile(' \n; comment\n# another comment\n'),
+    /at least one instruction/,
+  );
+});
+
 test('assembler accepts a full memory image and rejects programs larger than memory', () => {
   const fullMemoryProgram = NebulaAssembler.compile(Array(256).fill('NOP').join('\n'));
   assert.equal(fullMemoryProgram.length, 256);

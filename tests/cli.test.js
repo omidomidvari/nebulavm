@@ -29,6 +29,20 @@ test('CLI reports invalid assembly with a non-zero exit', () => {
   assert.match(result.stderr.toString(), /Unknown instruction/);
 });
 
+test('CLI flags an empty assembly file', () => {
+  const cwd = mkdtempSync(path.join(os.tmpdir(), 'nebulavm-empty-assembly-'));
+  try {
+    const source = path.join(cwd, 'empty.asm');
+    writeFileSync(source, '');
+    const result = spawnSync(process.execPath, [cli, source], { encoding: 'utf8' });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /at least one instruction/);
+    assert.equal(result.stdout, '');
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
 test('CLI completion prompt waits for Enter when explicitly enabled', () => {
   const result = spawnSync(
     process.execPath,
