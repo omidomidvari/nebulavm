@@ -13,6 +13,7 @@
     "nebulalaassembeler.js",
     "src/interrupt-runtime.js",
     "cli.js",
+    "deployment-exporter.js",
     "README.md",
     "LICENSE"
   ],
@@ -31,7 +32,8 @@
     }
   },
   "bin": {
-    "nebula-vm": "cli.js"
+    "nebula-vm": "cli.js",
+    "nebulassembler": "cli.js"
   },
   "publishConfig": {
     "access": "public"

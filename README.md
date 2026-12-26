@@ -26,13 +26,51 @@ npm run dev
 
 Stop the watcher with `Ctrl+C`.
 
+## Export a VM deployment bundle
+
+Install the package to get the `nebulassembler` command, then run:
+
+```bash
+nebulassembler -e docker
+# or
+nebulassembler -e kubernetes
+```
+
+The command prompts for an assembly file and creates a new export directory
+without overwriting an existing one. Docker exports include a `Dockerfile` and
+`compose.yaml`; Kubernetes exports include a `Dockerfile` and a finite Job
+manifest. Both bundles include the selected program and the runtime files.
+
+Build the generated image from its export directory:
+
+```bash
+cd worker-docker-export
+docker build -t nebulavm-worker:1.0.0-alpha .
+docker compose run --rm worker
+```
+
+For a Kubernetes export, build/tag the image named in
+`kubernetes-job.yaml`, make it available to the cluster, then apply the
+manifest. Attach interactively to provide the requested Enter key:
+
+```bash
+kubectl apply -f kubernetes-job.yaml
+kubectl get pods -l app.kubernetes.io/name=worker
+kubectl attach -it pod/<pod-name>
+```
+
+The generated container prints `VM runtime code executed. Press ENTER to
+exit.` after running the VM and waits for Enter. Ordinary `nebula-vm`
+invocations do not wait. Each export directory contains a `README.md` with
+commands using the generated VM name.
+
 ## Docker executable
 
 Build and run NebulaVM as a container:
 
 ```bash
 docker build -f docker/Dockerfile -t nebulavm:local .
-docker run --rm nebulavm:local --json --program "LDA 40\nLDB 2\nADD\nHLT"
+printf 'LDA 40\nLDB 2\nADD\nHLT\n' | docker run --rm -i nebulavm:local -
 ```
 
 Published Docker image archives are attached to GitHub Releases. Import one

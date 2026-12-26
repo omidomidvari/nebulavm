@@ -11,7 +11,7 @@ docker build -f docker/Dockerfile -t nebulavm:local .
 Run assembly from a command-line argument:
 
 ```bash
-docker run --rm nebulavm:local --json --program "LDA 40\nLDB 2\nADD\nHLT"
+printf 'LDA 40\nLDB 2\nADD\nHLT\n' | docker run --rm -i nebulavm:local -
 ```
 
 Pipe assembly text from stdin:

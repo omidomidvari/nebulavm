@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const cli = fileURLToPath(new URL('../cli.js', import.meta.url));
@@ -24,4 +27,31 @@ test('CLI reports invalid assembly with a non-zero exit', () => {
   const result = spawnSync(process.execPath, [cli, '--program', 'BOGUS']);
   assert.equal(result.status, 1);
   assert.match(result.stderr.toString(), /Unknown instruction/);
+});
+
+test('CLI completion prompt waits for Enter when explicitly enabled', () => {
+  const result = spawnSync(
+    process.execPath,
+    [cli, '--wait-for-enter', '--program', 'HLT'],
+    { input: '\n' },
+  );
+  assert.equal(result.status, 0);
+  assert.match(result.stdout.toString(), /VM runtime code executed\. Press ENTER to exit\./);
+});
+
+test('nebulassembler -e docker prompts for a file and exports a bundle', () => {
+  const cwd = mkdtempSync(path.join(os.tmpdir(), 'nebulassembler-cli-'));
+  try {
+    writeFileSync(path.join(cwd, 'example.asm'), 'HLT\n');
+    const result = spawnSync(process.execPath, [cli, '-e', 'docker'], {
+      cwd,
+      input: 'example.asm\n',
+      encoding: 'utf8',
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Assembly file path:/);
+    assert.match(readFileSync(path.join(cwd, 'example-docker-export', 'compose.yaml'), 'utf8'), /example/);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
 });
