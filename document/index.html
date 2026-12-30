@@ -59,20 +59,30 @@
       gap: 0.6rem;
       text-decoration: none;
       color: inherit;
-    }
-        .nebula-logo {
+    } 
+    .nebula-logo {
       position: relative;
       width: 36px;
       height: 36px;
+      min-width: 36px;
+      min-height: 36px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #312e81, #0d0f14 75%);
-      border: 1.5px solid #818cf8;
-      box-shadow: 0 0 12px rgba(99, 102, 241, 0.45), inset 0 0 8px rgba(56, 189, 248, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 50%, #22c55e 0 2px, #0d0f14 2.5px 6px, #a5b4fc 6.5px 8px, transparent 8.5px),
+        conic-gradient(from 45deg, #6366f1, #38bdf8, #a855f7, #6366f1);
+      border: 2px solid #818cf8;
+      display: inline-block;
       flex-shrink: 0;
     }
+    .nebula-logo::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(13, 15, 20, 0.85);
+    }
+
     /* Glowing orbital ring */
     .nebula-logo::before {
       content: "";
