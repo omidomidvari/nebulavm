@@ -3,7 +3,14 @@
 **License:** GNU General Public License v3 (GPL-3.0)
 
 <img src="image_4efeb987.jpg" width="600" />
-<img src="https://img[DOT]shields[DOT]io/badge/NebulaVM-Live_Demo-22c55e?style=for-the-badge" alt="Live Demo">
+[<kbd> 🟢 **LIVE DOCS & SANDBOX** — Open Playground </kbd>](./document/index.html)
+[<kbd> 📦 **RELEASES** — v1.1.6 Beta </kbd>](https://github.com)
+[<kbd> ⚖️ **LICENSE** — GPL-3.0 </kbd>](./LICENSE)
+
+<br>
+
+<kbd> TypeScript </kbd> <kbd> 8-Bit CPU </kbd> <kbd> Custom Assembler </kbd> <kbd> Docker & K8s </kbd> <kbd> Zero Dependencies </kbd>
+
 
 
 
