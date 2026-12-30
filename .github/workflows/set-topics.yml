@@ -1,0 +1,15 @@
+name: Set Repo Topics
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  topics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add topics
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh repo edit omidomidvari/nebulavm \
+            --description "An 8-bit virtual machine, custom assembler, and browser canvas runtime in TypeScript with Docker & Kubernetes bundle exporting." \
+            --add-topic "virtual-machine,emulator,assembler,bytecode,8-bit,cpu-emulator,typescript,javascript,nodejs,webassembly,wasm,docker,kubernetes,programming-language,compilers,computer-architecture,retrocomputing,sdk,devtools,open-source"
