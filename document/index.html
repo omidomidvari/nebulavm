@@ -3,29 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nebulavm Sandbox And Docs</title>
-  <link rel="icon" type="image/png" href="https://githubusercontent.com" />
-      <div class="brand">
-      <a class="brand-title" href="https://github.com" target="_blank" rel="noopener">
-        <span>NebulaVM</span>
-      </a>
-      <span class="version-pill">v1.1.6 Beta</span>
-    </div>
-
-
+  <title>NebulaVM — Documentation & 8-Bit Sandbox</title>
   <style>
     :root {
       --bg: #0d0f14;
       --sidebar: #13161f;
       --surface: #181c28;
-      --surface-alt: #1e2332;
       --border: #282e40;
       --text: #e2e8f0;
       --muted: #94a3b8;
       --accent: #6366f1;
       --accent-hover: #4f46e5;
       --green: #22c55e;
-      --amber: #f59e0b;
       --red: #f87171;
       --code-bg: #090b0f;
     }
@@ -40,9 +29,9 @@
       min-height: 100vh;
     }
 
-    /* Sidebar Navigation */
+    /* Left Sidebar */
     aside {
-      width: 275px;
+      width: 265px;
       background: var(--sidebar);
       border-right: 1px solid var(--border);
       padding: 1.75rem 1.25rem;
@@ -56,47 +45,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-weight: 700;
-      font-size: 1.15rem;
+      gap: 0.5rem;
       margin-bottom: 0.35rem;
     }
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
+    .brand-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
       text-decoration: none;
-      color: inherit;
     }
-    /* Glowing orbital ring */
-    .nebula-logo::before {
-      content: "";
-      position: absolute;
-      width: 28px;
-      height: 12px;
-      border: 1.5px solid #38bdf8;
-      border-radius: 50%;
-      transform: rotate(-32deg);
-      opacity: 0.85;
-    }
-    /* 8-bit microchip core */
-    .nebula-logo::after {
-      content: "";
-      position: relative;
-      width: 11px;
-      height: 11px;
-      background: #0d0f14;
-      border: 1.5px solid #a5b4fc;
-      border-radius: 2.5px;
-      box-shadow: 0 0 5px #22c55e;
-      z-index: 1;
-    }
-
     .version-pill {
       font-size: 0.7rem;
       background: rgba(99, 102, 241, 0.16);
       color: #a5b4fc;
       border: 1px solid rgba(99, 102, 241, 0.4);
-      padding: 0.12rem 0.48rem;
+      padding: 0.12rem 0.5rem;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -120,7 +83,7 @@
     }
     nav a:hover { background: var(--surface); color: var(--text); }
 
-    /* Main Content Container */
+    /* Main Content */
     main {
       flex: 1;
       max-width: 960px;
@@ -130,14 +93,14 @@
       margin-bottom: 4rem;
       scroll-margin-top: 2rem;
     }
-    h1 { font-size: 2.3rem; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+    h1 { font-size: 2.25rem; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
     h2 {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       padding-bottom: 0.55rem;
       border-bottom: 1px solid var(--border);
       margin-bottom: 1.1rem;
     }
-    h3 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; color: #f1f5f9; }
+    h3 { font-size: 1.08rem; margin: 1.5rem 0 0.5rem; color: #f1f5f9; }
     p { color: #cbd5e1; margin-bottom: 1rem; }
     ul { margin: 0.5rem 0 1.25rem 1.4rem; color: #cbd5e1; }
     li { margin-bottom: 0.4rem; }
@@ -150,7 +113,7 @@
       color: #c4b5fd;
     }
 
-    /* Callouts & Cards */
+    /* Callouts & Spec Cards */
     .callout {
       background: var(--surface);
       border-left: 3px solid var(--accent);
@@ -234,7 +197,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 0.9rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.9rem;
       resize: vertical;
     }
@@ -285,7 +248,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 0.85rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.76rem;
       color: var(--muted);
       max-height: 170px;
@@ -305,10 +268,7 @@
 <body>
   <aside>
     <div class="brand">
-      <a class="brand-title" href="https://github.com" target="_blank" rel="noopener">
-        <img class="avatar" src="https://githubusercontent.com" alt="omidomidvari" />
-        <span>NebulaVM</span>
-      </a>
+      <a class="brand-name" href="https://github.com" target="_blank" rel="noopener">NebulaVM</a>
       <span class="version-pill">v1.1.6 Beta</span>
     </div>
     <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.85rem;">8-Bit CPU Emulator & Assembler SDK</p>
@@ -401,6 +361,7 @@ console.log('Register A:', state.registers.a); // 62
 console.log('RAM[255]:', state.memory[255]);    // 62</code></pre>
       </div>
     </section>
+
     <section id="playground">
       <h2>Live Browser Sandbox & Hex RAM Viewer</h2>
       <p>Write assembly below to test your logic live. Use <strong>Step</strong> to execute one instruction at a time, <strong>Run</strong> to animate smoothly across frames, or <strong>Download .bin</strong> to save raw compiled bytecode.</p>
@@ -442,7 +403,6 @@ JMP loop</textarea>
         <div class="hex-dump" id="hexDump"></div>
       </div>
     </section>
-
     <section id="opcodes">
       <h2>Complete Instruction Set Reference (25 Opcodes)</h2>
       <p>Every instruction compiles to <strong>1 byte</strong> (opcode only) or <strong>2 bytes</strong> (opcode followed by an 8-bit immediate value or memory address).</p>
@@ -455,26 +415,26 @@ JMP loop</textarea>
           <tr><td><code>0x00</code></td><td><code>HLT</code></td><td>None</td><td>Halts CPU execution immediately.</td></tr>
           <tr><td><code>0x01</code></td><td><code>LDA</code></td><td><code>imm8</code></td><td>Loads immediate value into Register A.</td></tr>
           <tr><td><code>0x02</code></td><td><code>LDB</code></td><td><code>imm8</code></td><td>Loads immediate value into Register B.</td></tr>
-          <tr><td><code>0x03</code></td><td><code>ADD</code></td><td>None</td><td>Sets <code>A = (A + B) & 0xFF</code>; updates Z and C flags.</td></tr>
-          <tr><td><code>0x04</code></td><td><code>SUB</code></td><td>None</td><td>Sets <code>A = (A - B) & 0xFF</code>; updates Z and C flags.</td></tr>
+          <tr><td><code>0x03</code></td><td><code>ADD</code></td><td>None</td><td>Sets <code>A = (A + B) &amp; 0xFF</code>; updates Z and C flags.</td></tr>
+          <tr><td><code>0x04</code></td><td><code>SUB</code></td><td>None</td><td>Sets <code>A = (A - B) &amp; 0xFF</code>; updates Z and C flags.</td></tr>
           <tr><td><code>0x05</code></td><td><code>CMP</code></td><td>None</td><td>Compares A and B; updates Z (<code>A==B</code>) and C (<code>A&lt;B</code>) without modifying A.</td></tr>
           <tr><td><code>0x06</code></td><td><code>JZ</code></td><td><code>addr8</code></td><td>Jumps to <code>addr8</code> if the Zero flag is set (<code>Z == 1</code>).</td></tr>
           <tr><td><code>0x07</code></td><td><code>JMP</code></td><td><code>addr8</code></td><td>Unconditional jump to memory address <code>addr8</code>.</td></tr>
           <tr><td><code>0x08</code></td><td><code>SEI</code></td><td>None</td><td>Enables hardware/software interrupt handling.</td></tr>
           <tr><td><code>0x09</code></td><td><code>CLI</code></td><td>None</td><td>Disables interrupt handling.</td></tr>
-          <tr><td><code>0x0A</code></td><td><code>MUL</code></td><td>None</td><td>Sets <code>A = (A * B) & 0xFF</code>; updates Z and C flags.</td></tr>
+          <tr><td><code>0x0A</code></td><td><code>MUL</code></td><td>None</td><td>Sets <code>A = (A * B) &amp; 0xFF</code>; updates Z and C flags.</td></tr>
           <tr><td><code>0x0B</code></td><td><code>DIV</code></td><td>None</td><td>Sets <code>A = Math.floor(A / B)</code>; throws fatal error if <code>B == 0</code>.</td></tr>
-          <tr><td><code>0x0C</code></td><td><code>AND</code></td><td>None</td><td>Bitwise AND: <code>A = A & B</code>.</td></tr>
+          <tr><td><code>0x0C</code></td><td><code>AND</code></td><td>None</td><td>Bitwise AND: <code>A = A &amp; B</code>.</td></tr>
           <tr><td><code>0x0D</code></td><td><code>OR</code></td><td>None</td><td>Bitwise OR: <code>A = A | B</code>.</td></tr>
           <tr><td><code>0x0E</code></td><td><code>XOR</code></td><td>None</td><td>Bitwise XOR: <code>A = A ^ B</code>.</td></tr>
-          <tr><td><code>0x0F</code></td><td><code>NOT</code></td><td>None</td><td>Bitwise inversion: <code>A = (~A) & 0xFF</code>.</td></tr>
+          <tr><td><code>0x0F</code></td><td><code>NOT</code></td><td>None</td><td>Bitwise inversion: <code>A = (~A) &amp; 0xFF</code>.</td></tr>
           <tr><td><code>0x10</code></td><td><code>SHL</code></td><td>None</td><td>Shifts Register A left by 1 bit; bit 7 moves into Carry.</td></tr>
           <tr><td><code>0x11</code></td><td><code>SHR</code></td><td>None</td><td>Shifts Register A right by 1 bit; bit 0 moves into Carry.</td></tr>
           <tr><td><code>0x12</code></td><td><code>STA</code></td><td><code>addr8</code></td><td>Stores Register A into RAM at <code>addr8</code>.</td></tr>
           <tr><td><code>0x13</code></td><td><code>LDM</code></td><td><code>addr8</code></td><td>Loads Register A from RAM at <code>addr8</code>.</td></tr>
           <tr><td><code>0x14</code></td><td><code>STM</code></td><td><code>addr8</code></td><td>Stores Register B into RAM at <code>addr8</code>.</td></tr>
-          <tr><td><code>0x15</code></td><td><code>INC</code></td><td>None</td><td>Increments Register A by 1 (<code>A = (A + 1) & 0xFF</code>).</td></tr>
-          <tr><td><code>0x16</code></td><td><code>DEC</code></td><td>None</td><td>Decrements Register A by 1 (<code>A = (A - 1) & 0xFF</code>).</td></tr>
+          <tr><td><code>0x15</code></td><td><code>INC</code></td><td>None</td><td>Increments Register A by 1 (<code>A = (A + 1) &amp; 0xFF</code>).</td></tr>
+          <tr><td><code>0x16</code></td><td><code>DEC</code></td><td>None</td><td>Decrements Register A by 1 (<code>A = (A - 1) &amp; 0xFF</code>).</td></tr>
           <tr><td><code>0x17</code></td><td><code>SWAP</code></td><td>None</td><td>Swaps the values stored in Register A and Register B.</td></tr>
           <tr><td><code>0x18</code></td><td><code>NOP</code></td><td>None</td><td>No operation; advances Program Counter by 1 byte.</td></tr>
         </tbody>
@@ -482,7 +442,7 @@ JMP loop</textarea>
     </section>
 
     <section id="browser-api">
-      <h2>Browser UI & Storage Helpers</h2>
+      <h2>Browser UI &amp; Storage Helpers</h2>
       <p>When running inside a web client, NebulaVM ships with two browser-native modules:</p>
       <ul>
         <li><strong><code>UIEngine</code>:</strong> Renders a 10×10 green sprite onto a 256×256 HTML5 <code>&lt;canvas&gt;</code>, polling RAM address <code>255</code> for the horizontal X coordinate.</li>
@@ -491,7 +451,7 @@ JMP loop</textarea>
     </section>
 
     <section id="containers">
-      <h2>Docker & Kubernetes Bundle Exports</h2>
+      <h2>Docker &amp; Kubernetes Bundle Exports</h2>
       <p>The <code>nebulassembler</code> CLI packages any assembly file together with the NebulaVM runtime into an isolated container deployment directory without overwriting existing exports:</p>
       <div class="code-wrap">
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
@@ -509,7 +469,7 @@ docker compose run --rm worker</code></pre>
     </section>
 
     <section id="fault-tolerance">
-      <h2>Crash & Fault Protection</h2>
+      <h2>Crash &amp; Fault Protection</h2>
       <p>NebulaVM includes dedicated runtime safeguards across its core modules (<code>corruptedfilechecker.js</code>, <code>errorlimit.js</code>, <code>fatalerror.js</code>, and <code>crashpad.cjs</code>) to catch malformed bytecode, enforce the 256-byte memory ceiling during <code>vm.flash()</code>, and log structured diagnostics to <code>crashinfo.json</code> on unrecoverable faults.</p>
     </section>
   </main>
@@ -709,4 +669,3 @@ docker compose run --rm worker</code></pre>
   </script>
 </body>
 </html>
-
