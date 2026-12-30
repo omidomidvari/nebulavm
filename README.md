@@ -3,23 +3,22 @@
 **License:** GNU General Public License v3 (GPL-3.0)
 
 <img src="image_4efeb987.jpg" width="600" />
+<!-- Row 1: Action Badges (for-the-badge) -->
 <p>
-  <a href="https://github.io">
-    <img src="https://shields.io" alt="Live Docs & Sandbox" />
-  </a>
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="License: GPL v3" />
-  </a>
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="TypeScript" />
-  </a>
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="Docker & K8s" />
-  </a>
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="Last Commit" />
-  </a>
+  <a href="https://github.io"><img src="https://shields.io" alt="Live Docs & Sandbox"></a>
+  <a href="https://github.io"><img src="https://shields.io" alt="Try Live VM"></a>
+  <a href="https://github.com"><img src="https://shields.io" alt="Releases"></a>
 </p>
+
+<!-- Row 2: Compact Repo Stats (flat-square) -->
+<p>
+  <a href="https://github.com"><img src="https://shields.io" alt="GitHub Stars"></a>
+  <a href="LICENSE"><img src="https://shields.io" alt="License: GPL v3"></a>
+  <a href="https://github.com"><img src="https://shields.io" alt="TypeScript"></a>
+  <a href="https://github.com"><img src="https://shields.io" alt="Docker & K8s"></a>
+  <a href="https://github.com"><img src="https://shields.io" alt="Last Commit"></a>
+</p>
+
 
 
 
