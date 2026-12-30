@@ -2,7 +2,7 @@
 **Version 1.1.6 Beta**
 **License:** GNU General Public License v3 (GPL-3.0)
 
-<img src="Nebulavm.png" width="600" />
+<img src="image_4efeb987.jpg" width="600" />
 
 NebulaVM is a small 8-bit virtual machine implemented in TypeScript and
 JavaScript. It has two general-purpose registers (`A` and `B`), a program
