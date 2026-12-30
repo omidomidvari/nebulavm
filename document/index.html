@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NebulaVM — Official Documentation & 8-Bit Sandbox</title>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --sidebar: #13161f;
+      --surface: #181c28;
+      --surface-alt: #1e2332;
+      --border: #282e40;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #f87171;
+      --code-bg: #090b0f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    aside {
+      width: 275px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 1.75rem 1.25rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin-bottom: 0.35rem;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: inherit;
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .version-pill {
+      font-size: 0.7rem;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .nav-label {
+      margin-top: 1.5rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    nav a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.38rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.89rem;
+      transition: 0.15s;
+    }
+    nav a:hover { background: var(--surface); color: var(--text); }
+
+    /* Main Content Container */
+    main {
+      flex: 1;
+      max-width: 960px;
+      padding: 3rem 3.25rem 6rem;
+    }
+    section {
+      margin-bottom: 4rem;
+      scroll-margin-top: 2rem;
+    }
+    h1 { font-size: 2.3rem; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+    h2 {
+      font-size: 1.5rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.1rem;
+    }
+    h3 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; color: #f1f5f9; }
+    p { color: #cbd5e1; margin-bottom: 1rem; }
+    ul { margin: 0.5rem 0 1.25rem 1.4rem; color: #cbd5e1; }
+    li { margin-bottom: 0.4rem; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(255,255,255,0.06);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.87em;
+      color: #c4b5fd;
+    }
+
+    /* Callouts & Cards */
+    .callout {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 1rem 1.2rem;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.9rem;
+      margin: 1.25rem 0;
+    }
+    .spec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+    }
+    .spec-card span { font-size: 0.78rem; color: var(--muted); display: block; }
+    .spec-card strong { font-size: 1.05rem; color: var(--text); }
+
+    /* Code Blocks */
+    .code-wrap { position: relative; margin: 0.8rem 0 1.35rem; }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.05rem 1.2rem;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    pre code { background: none; padding: 0; color: #e2e8f0; }
+    .copy-btn {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.55rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.25rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); background: var(--surface); font-weight: 600; }
+
+    /* Interactive Sandbox */
+    .sandbox {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+    }
+    .sandbox-top {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.25rem;
+    }
+    textarea {
+      width: 100%;
+      height: 235px;
+      background: var(--code-bg);
+      color: #a5b4fc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.52rem 0.95rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-outline { background: var(--code-bg); border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--muted); }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+
+    .regs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+    .reg {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.4rem;
+      text-align: center;
+    }
+    .reg small { display: block; font-size: 0.68rem; color: var(--muted); }
+    .reg b { font-family: monospace; color: var(--green); font-size: 0.98rem; }
+    canvas {
+      display: block;
+      background: #07080b;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin: 0 auto;
+    }
+    .hex-dump {
+      margin-top: 1.25rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+      max-height: 170px;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+    .hex-active { color: var(--green); font-weight: 700; }
+
+    @media (max-width: 880px) {
+      body { flex-direction: column; }
+      aside { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+      main { padding: 1.75rem 1.25rem; }
+      .sandbox-top { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <a class="brand-title" href="https://github.com" target="_blank" rel="noopener">
+        <img class="avatar" src="https://githubusercontent.com" alt="omidomidvari" />
+        <span>NebulaVM</span>
+      </a>
+      <span class="version-pill">v1.1.6 Beta</span>
+    </div>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.85rem;">8-Bit CPU Emulator & Assembler SDK</p>
+    <a class="btn" style="width:100%; text-align:center;" href="https://github.com" target="_blank" rel="noopener">View on GitHub</a>
+
+    <nav>
+      <div class="nav-label">Introduction</div>
+      <a href="#overview">Overview & Design</a>
+      <a href="#architecture">CPU & Memory Model</a>
+      <a href="#quickstart">Installation & SDK</a>
+
+      <div class="nav-label">Interactive Tools</div>
+      <a href="#playground">Live VM Sandbox & RAM</a>
+
+      <div class="nav-label">Technical Reference</div>
+      <a href="#opcodes">Complete Opcode Table</a>
+      <a href="#browser-api">Browser UI & Storage API</a>
+      <a href="#containers">Docker & Kubernetes Bundles</a>
+      <a href="#fault-tolerance">Crash & Fault Protection</a>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="overview">
+      <h1>NebulaVM Dev SDK Documentation</h1>
+      <p><strong>NebulaVM</strong> is an open-source, deterministic 8-bit virtual machine, custom two-pass assembler, and runtime toolkit written in TypeScript and JavaScript. Designed for education, embedded logic simulation, and lightweight sandboxed execution, it packs an entire 8-bit CPU, memory-mapped display driver, and container bundler into a zero-bloat SDK.</p>
+
+      <div class="spec-grid">
+        <div class="spec-card"><span>Word & Bus Size</span><strong>8-Bit (0x00–0xFF)</strong></div>
+        <div class="spec-card"><span>General Registers</span><strong>A (Acc) & B (Aux)</strong></div>
+        <div class="spec-card"><span>Total Memory</span><strong>256 Bytes Linear RAM</strong></div>
+        <div class="spec-card"><span>License</span><strong>GNU GPL-3.0</strong></div>
+      </div>
+
+      <div class="callout">
+        <strong>Deterministic Wrapping:</strong> All arithmetic instructions operate modulo 256. Overflowing <code>255</code> wraps cleanly back to <code>0</code> and sets the hardware Carry Flag (<code>C = 1</code>).
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>CPU & Memory Architecture</h2>
+      <p>The NebulaVM execution core models a classic Von Neumann 8-bit microcomputer where both instructions and runtime variables share a flat 256-byte address space (<code>0x00</code> through <code>0xFF</code>).</p>
+
+      <ul>
+        <li><strong>Register A (Accumulator):</strong> Primary 8-bit working register. All arithmetic, bitwise logic, and shift operations write their output directly back into <code>A</code>.</li>
+        <li><strong>Register B (Auxiliary):</strong> Secondary 8-bit operand register used for binary operations (<code>ADD</code>, <code>SUB</code>, <code>MUL</code>, <code>DIV</code>, <code>CMP</code>, <code>AND</code>, <code>OR</code>, <code>XOR</code>) and direct memory stores (<code>STM</code>).</li>
+        <li><strong>Program Counter (PC):</strong> Tracks the current byte offset in RAM. Increments by 1 for standalone instructions or by 2 for instructions carrying an immediate value or address operand.</li>
+        <li><strong>Status Flags (Z & C):</strong> The <strong>Zero Flag (Z)</strong> is set whenever an operation yields <code>0</code> or when <code>CMP</code> finds <code>A == B</code>. The <strong>Carry Flag (C)</strong> records arithmetic overflow/underflow and shifted-out bits.</li>
+        <li><strong>Memory-Mapped Video (<code>0xFF</code> / 255):</strong> Writing any byte to address <code>255</code> via <code>STA 255</code> or <code>STM 255</code> updates the horizontal X coordinate of the browser's <code>UIEngine</code> renderer.</li>
+      </ul>
+    </section>
+
+    <section id="quickstart">
+      <h2>Installation & TypeScript SDK</h2>
+      <p>Clone the repository and run the build and test suite using Node.js:</p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code>git clone https://github.com
+cd nebulavm
+npm ci
+npm run build
+npm test</code></pre>
+      </div>
+
+      <h3>Programmatic Assembly & Execution</h3>
+      <p>Use <code>NebulaAssembler.compile()</code> to translate assembly source (including labels and <code>;</code> or <code>#</code> comments) into a validated byte array, then flash it into a <code>NebulaVM</code> instance:</p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code>import { NebulaAssembler } from 'nebulavm-sdk/assembler';
+import { NebulaVM } from 'nebulavm-sdk';
+
+const source = `
+  ; Calculate (15 * 4) + 2 = 62
+  LDA 15
+  LDB 4
+  MUL
+  LDB 2
+  ADD
+  STA 255   ; Mirror result to video output byte
+  HLT
+`;
+
+const bytecode = NebulaAssembler.compile(source);
+const vm = new NebulaVM();
+
+vm.flash(bytecode);
+const state = vm.run();
+
+console.log('Register A:', state.registers.a); // 62
+console.log('RAM[255]:', state.memory[255]);    // 62</code></pre>
+      </div>
+    </section>
+    <section id="playground">
+      <h2>Live Browser Sandbox & Hex RAM Viewer</h2>
+      <p>Write assembly below to test your logic live. Use <strong>Step</strong> to execute one instruction at a time, <strong>Run</strong> to animate smoothly across frames, or <strong>Download .bin</strong> to save raw compiled bytecode.</p>
+
+      <div class="sandbox">
+        <div class="sandbox-top">
+          <div>
+            <textarea id="asmInput">; Animate green square across screen
+LDA 0
+LDB 3
+loop:
+ADD
+STA 255
+JMP loop</textarea>
+            <div class="btn-row">
+              <button class="btn" onclick="startVM()">Run</button>
+              <button class="btn btn-outline" onclick="stepOnce()">Step</button>
+              <button class="btn btn-danger" onclick="stopVM()">Stop</button>
+              <button class="btn btn-outline" onclick="loadPreset('math')">Math Preset</button>
+              <button class="btn btn-outline" onclick="loadPreset('countdown')">Loop Preset</button>
+              <button class="btn btn-outline" onclick="downloadBin()">Download .bin</button>
+            </div>
+            <p id="status" style="margin-top:0.65rem; font-size:0.86rem; color:var(--green);">Ready.</p>
+          </div>
+
+          <div>
+            <div class="regs">
+              <div class="reg"><small>REG A</small><b id="regA">0</b></div>
+              <div class="reg"><small>REG B</small><b id="regB">0</b></div>
+              <div class="reg"><small>PC</small><b id="regPC">0</b></div>
+              <div class="reg"><small>ZERO</small><b id="flagZ">0</b></div>
+              <div class="reg"><small>CARRY</small><b id="flagC">0</b></div>
+            </div>
+            <canvas id="vmCanvas" width="256" height="256"></canvas>
+            <p style="text-align:center; font-size:0.78rem; color:var(--muted); margin-top:0.45rem;">UIEngine Canvas — Square X = RAM[255]</p>
+          </div>
+        </div>
+
+        <div class="hex-dump" id="hexDump"></div>
+      </div>
+    </section>
+
+    <section id="opcodes">
+      <h2>Complete Instruction Set Reference (25 Opcodes)</h2>
+      <p>Every instruction compiles to <strong>1 byte</strong> (opcode only) or <strong>2 bytes</strong> (opcode followed by an 8-bit immediate value or memory address).</p>
+
+      <table>
+        <thead>
+          <tr><th>Hex</th><th>Mnemonic</th><th>Operand</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>0x00</code></td><td><code>HLT</code></td><td>None</td><td>Halts CPU execution immediately.</td></tr>
+          <tr><td><code>0x01</code></td><td><code>LDA</code></td><td><code>imm8</code></td><td>Loads immediate value into Register A.</td></tr>
+          <tr><td><code>0x02</code></td><td><code>LDB</code></td><td><code>imm8</code></td><td>Loads immediate value into Register B.</td></tr>
+          <tr><td><code>0x03</code></td><td><code>ADD</code></td><td>None</td><td>Sets <code>A = (A + B) & 0xFF</code>; updates Z and C flags.</td></tr>
+          <tr><td><code>0x04</code></td><td><code>SUB</code></td><td>None</td><td>Sets <code>A = (A - B) & 0xFF</code>; updates Z and C flags.</td></tr>
+          <tr><td><code>0x05</code></td><td><code>CMP</code></td><td>None</td><td>Compares A and B; updates Z (<code>A==B</code>) and C (<code>A&lt;B</code>) without modifying A.</td></tr>
+          <tr><td><code>0x06</code></td><td><code>JZ</code></td><td><code>addr8</code></td><td>Jumps to <code>addr8</code> if the Zero flag is set (<code>Z == 1</code>).</td></tr>
+          <tr><td><code>0x07</code></td><td><code>JMP</code></td><td><code>addr8</code></td><td>Unconditional jump to memory address <code>addr8</code>.</td></tr>
+          <tr><td><code>0x08</code></td><td><code>SEI</code></td><td>None</td><td>Enables hardware/software interrupt handling.</td></tr>
+          <tr><td><code>0x09</code></td><td><code>CLI</code></td><td>None</td><td>Disables interrupt handling.</td></tr>
+          <tr><td><code>0x0A</code></td><td><code>MUL</code></td><td>None</td><td>Sets <code>A = (A * B) & 0xFF</code>; updates Z and C flags.</td></tr>
+          <tr><td><code>0x0B</code></td><td><code>DIV</code></td><td>None</td><td>Sets <code>A = Math.floor(A / B)</code>; throws fatal error if <code>B == 0</code>.</td></tr>
+          <tr><td><code>0x0C</code></td><td><code>AND</code></td><td>None</td><td>Bitwise AND: <code>A = A & B</code>.</td></tr>
+          <tr><td><code>0x0D</code></td><td><code>OR</code></td><td>None</td><td>Bitwise OR: <code>A = A | B</code>.</td></tr>
+          <tr><td><code>0x0E</code></td><td><code>XOR</code></td><td>None</td><td>Bitwise XOR: <code>A = A ^ B</code>.</td></tr>
+          <tr><td><code>0x0F</code></td><td><code>NOT</code></td><td>None</td><td>Bitwise inversion: <code>A = (~A) & 0xFF</code>.</td></tr>
+          <tr><td><code>0x10</code></td><td><code>SHL</code></td><td>None</td><td>Shifts Register A left by 1 bit; bit 7 moves into Carry.</td></tr>
+          <tr><td><code>0x11</code></td><td><code>SHR</code></td><td>None</td><td>Shifts Register A right by 1 bit; bit 0 moves into Carry.</td></tr>
+          <tr><td><code>0x12</code></td><td><code>STA</code></td><td><code>addr8</code></td><td>Stores Register A into RAM at <code>addr8</code>.</td></tr>
+          <tr><td><code>0x13</code></td><td><code>LDM</code></td><td><code>addr8</code></td><td>Loads Register A from RAM at <code>addr8</code>.</td></tr>
+          <tr><td><code>0x14</code></td><td><code>STM</code></td><td><code>addr8</code></td><td>Stores Register B into RAM at <code>addr8</code>.</td></tr>
+          <tr><td><code>0x15</code></td><td><code>INC</code></td><td>None</td><td>Increments Register A by 1 (<code>A = (A + 1) & 0xFF</code>).</td></tr>
+          <tr><td><code>0x16</code></td><td><code>DEC</code></td><td>None</td><td>Decrements Register A by 1 (<code>A = (A - 1) & 0xFF</code>).</td></tr>
+          <tr><td><code>0x17</code></td><td><code>SWAP</code></td><td>None</td><td>Swaps the values stored in Register A and Register B.</td></tr>
+          <tr><td><code>0x18</code></td><td><code>NOP</code></td><td>None</td><td>No operation; advances Program Counter by 1 byte.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="browser-api">
+      <h2>Browser UI & Storage Helpers</h2>
+      <p>When running inside a web client, NebulaVM ships with two browser-native modules:</p>
+      <ul>
+        <li><strong><code>UIEngine</code>:</strong> Renders a 10×10 green sprite onto a 256×256 HTML5 <code>&lt;canvas&gt;</code>, polling RAM address <code>255</code> for the horizontal X coordinate.</li>
+        <li><strong><code>FileEngine</code>:</strong> Persists compiled bytecode arrays to browser <code>localStorage</code> via <code>FileEngine.save(name, bytes)</code> and restores them with <code>FileEngine.load(name)</code>.</li>
+      </ul>
+    </section>
+
+    <section id="containers">
+      <h2>Docker & Kubernetes Bundle Exports</h2>
+      <p>The <code>nebulassembler</code> CLI packages any assembly file together with the NebulaVM runtime into an isolated container deployment directory without overwriting existing exports:</p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code># Export a Docker bundle (Dockerfile + compose.yaml)
+nebulassembler -e docker
+
+# Export a Kubernetes Job bundle (Dockerfile + kubernetes-job.yaml)
+nebulassembler -e kubernetes
+
+# Build and run the exported Docker worker
+cd worker-docker-export
+docker build -t nebulavm-worker:1.0.0-alpha .
+docker compose run --rm worker</code></pre>
+      </div>
+    </section>
+
+    <section id="fault-tolerance">
+      <h2>Crash & Fault Protection</h2>
+      <p>NebulaVM includes dedicated runtime safeguards across its core modules (<code>corruptedfilechecker.js</code>, <code>errorlimit.js</code>, <code>fatalerror.js</code>, and <code>crashpad.cjs</code>) to catch malformed bytecode, enforce the 256-byte memory ceiling during <code>vm.flash()</code>, and log structured diagnostics to <code>crashinfo.json</code> on unrecoverable faults.</p>
+    </section>
+  </main>
+  <script>
+    const OPCODES = {
+      HLT:0x00, LDA:0x01, LDB:0x02, ADD:0x03, SUB:0x04, CMP:0x05, JZ:0x06, JMP:0x07,
+      SEI:0x08, CLI:0x09, MUL:0x0A, DIV:0x0B, AND:0x0C, OR:0x0D, XOR:0x0E, NOT:0x0F,
+      SHL:0x10, SHR:0x11, STA:0x12, LDM:0x13, STM:0x14, INC:0x15, DEC:0x16, SWAP:0x17, NOP:0x18
+    };
+    const HAS_ARG = new Set([0x01,0x02,0x06,0x07,0x12,0x13,0x14]);
+
+    let vmState = { mem: new Uint8Array(256), a: 0, b: 0, pc: 0, z: 0, c: 0, cycles: 0, loaded: false };
+    let animId = null;
+
+    function copyCode(btn) {
+      navigator.clipboard.writeText(btn.nextElementSibling.innerText);
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 1500);
+    }
+
+    function assemble(src) {
+      const labels = {}, tokens = [];
+      let offset = 0;
+      for (const raw of src.split('\n')) {
+        const clean = raw.split(';')[0].split('#')[0].trim();
+        if (!clean) continue;
+        if (clean.endsWith(':')) {
+          labels[clean.slice(0, -1).trim()] = offset;
+          continue;
+        }
+        const [opRaw, arg] = clean.split(/\s+/);
+        const op = opRaw.toUpperCase();
+        if (!(op in OPCODES)) throw new Error('Unknown instruction: ' + op);
+        const code = OPCODES[op];
+        tokens.push({ code, arg });
+        offset += HAS_ARG.has(code) ? 2 : 1;
+      }
+      const bytes = [];
+      for (const t of tokens) {
+        bytes.push(t.code);
+        if (HAS_ARG.has(t.code)) {
+          const val = t.arg in labels ? labels[t.arg] : parseInt(t.arg, 10);
+          if (Number.isNaN(val)) throw new Error('Invalid operand: ' + t.arg);
+          bytes.push(val & 0xFF);
+        }
+      }
+      if (bytes.length > 256) throw new Error('Program exceeds 256 bytes');
+      return bytes;
+    }
+
+    function updateUI() {
+      document.getElementById('regA').textContent = vmState.a;
+      document.getElementById('regB').textContent = vmState.b;
+      document.getElementById('regPC').textContent = vmState.pc;
+      document.getElementById('flagZ').textContent = vmState.z;
+      document.getElementById('flagC').textContent = vmState.c;
+
+      const ctx = document.getElementById('vmCanvas').getContext('2d');
+      ctx.fillStyle = '#07080b';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(vmState.mem[255], 123, 10, 10);
+
+      let html = '';
+      for (let row = 0; row < 256; row += 16) {
+        const addrHex = row.toString(16).padStart(2, '0').toUpperCase();
+        let bytesStr = '';
+        for (let col = 0; col < 16; col++) {
+          const idx = row + col;
+          const hex = vmState.mem[idx].toString(16).padStart(2, '0').toUpperCase();
+          bytesStr += (idx === vmState.pc || idx === 255)
+            ? `<span class="hex-active">${hex}</span> `
+            : `${hex} `;
+        }
+        html += `<div>0x${addrHex}: ${bytesStr}</div>`;
+      }
+      document.getElementById('hexDump').innerHTML = html;
+    }
+
+    function flashEditorCode() {
+      const program = assemble(document.getElementById('asmInput').value);
+      vmState = { mem: new Uint8Array(256), a: 0, b: 0, pc: 0, z: 0, c: 0, cycles: 0, loaded: true };
+      program.forEach((b, i) => vmState.mem[i] = b);
+      return program.length;
+    }
+
+    function executeSingleInstruction() {
+      if (vmState.pc >= 256) return true;
+      const op = vmState.mem[vmState.pc++];
+      vmState.cycles++;
+      if (op === 0x00) return true;
+      else if (op === 0x01) vmState.a = vmState.mem[vmState.pc++];
+      else if (op === 0x02) vmState.b = vmState.mem[vmState.pc++];
+      else if (op === 0x03) { const r = vmState.a + vmState.b; vmState.c = r > 255 ? 1 : 0; vmState.a = r & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x04) { vmState.c = vmState.a < vmState.b ? 1 : 0; vmState.a = (vmState.a - vmState.b) & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x05) { vmState.z = vmState.a === vmState.b ? 1 : 0; vmState.c = vmState.a < vmState.b ? 1 : 0; }
+      else if (op === 0x06) { const addr = vmState.mem[vmState.pc++]; if (vmState.z === 1) vmState.pc = addr; }
+      else if (op === 0x07) { vmState.pc = vmState.mem[vmState.pc++]; }
+      else if (op === 0x0A) { const r = vmState.a * vmState.b; vmState.c = r > 255 ? 1 : 0; vmState.a = r & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x0B) { if (vmState.b === 0) throw new Error('Division by zero'); vmState.a = Math.floor(vmState.a / vmState.b) & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x0C) { vmState.a = (vmState.a & vmState.b) & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x0D) { vmState.a = (vmState.a | vmState.b) & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x0E) { vmState.a = (vmState.a ^ vmState.b) & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x0F) { vmState.a = (~vmState.a) & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x10) { vmState.c = (vmState.a & 0x80) ? 1 : 0; vmState.a = (vmState.a << 1) & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x11) { vmState.c = vmState.a & 1; vmState.a = (vmState.a >> 1) & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x12) { vmState.mem[vmState.mem[vmState.pc++]] = vmState.a; }
+      else if (op === 0x13) { vmState.a = vmState.mem[vmState.mem[vmState.pc++]]; }
+      else if (op === 0x14) { vmState.mem[vmState.mem[vmState.pc++]] = vmState.b; }
+      else if (op === 0x15) { vmState.a = (vmState.a + 1) & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x16) { vmState.a = (vmState.a - 1) & 0xFF; vmState.z = vmState.a === 0 ? 1 : 0; }
+      else if (op === 0x17) { [vmState.a, vmState.b] = [vmState.b, vmState.a]; }
+      return false;
+    }
+
+    function stopVM() {
+      if (animId !== null) {
+        cancelAnimationFrame(animId);
+        animId = null;
+        document.getElementById('status').textContent = 'Paused at PC = ' + vmState.pc;
+      }
+    }
+
+    function stepOnce() {
+      stopVM();
+      const status = document.getElementById('status');
+      try {
+        if (!vmState.loaded) flashEditorCode();
+        const halted = executeSingleInstruction();
+        updateUI();
+        status.style.color = halted ? '#22c55e' : '#a5b4fc';
+        status.textContent = halted ? `Halted (${vmState.cycles} cycles).` : `Stepped to PC = ${vmState.pc}`;
+        if (halted) vmState.loaded = false;
+      } catch (e) {
+        status.style.color = '#f87171';
+        status.textContent = e.message;
+      }
+    }
+
+    function startVM() {
+      stopVM();
+      const status = document.getElementById('status');
+      try {
+        const size = flashEditorCode();
+        function frame() {
+          let halted = false;
+          for (let i = 0; i < 6; i++) {
+            if (executeSingleInstruction()) { halted = true; break; }
+          }
+          updateUI();
+          if (halted) {
+            animId = null;
+            vmState.loaded = false;
+            status.style.color = '#22c55e';
+            status.textContent = `Halted after ${vmState.cycles} cycles (${size} bytes).`;
+          } else {
+            status.style.color = '#a5b4fc';
+            status.textContent = `Running... (${vmState.cycles} cycles)`;
+            animId = requestAnimationFrame(frame);
+          }
+        }
+        frame();
+      } catch (e) {
+        status.style.color = '#f87171';
+        status.textContent = e.message;
+      }
+    }
+
+    function loadPreset(name) {
+      stopVM();
+      vmState.loaded = false;
+      const box = document.getElementById('asmInput');
+      if (name === 'math') {
+        box.value = '; Compute (15 * 4) + 2 = 62\nLDA 15\nLDB 4\nMUL\nLDB 2\nADD\nSTA 255\nHLT';
+      } else if (name === 'countdown') {
+        box.value = '; Count down from 10 to 0\nLDA 10\ndec_loop:\nSTA 255\nDEC\nJZ done\nJMP dec_loop\ndone:\nSTA 255\nHLT';
+      }
+      startVM();
+    }
+
+    function downloadBin() {
+      try {
+        const bytes = new Uint8Array(assemble(document.getElementById('asmInput').value));
+        const blob = new Blob([bytes], { type: 'application/octet-stream' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'nebulavm-program.bin';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      } catch (e) {
+        document.getElementById('status').style.color = '#f87171';
+        document.getElementById('status').textContent = e.message;
+      }
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
+
