@@ -4,8 +4,8 @@
 
 <img src="image_4efeb987.jpg" width="600" />
 <p>
-  <a href="https://omidomidvari[DOT]github[DOT]io/nebulavm/document/index[DOT]html"><kbd> 🟢 <b>LIVE DOCS &amp; SANDBOX</b> — Open Playground </kbd></a>
-  <a href="https://github[DOT]com/omidomidvari/nebulavm/releases"><kbd> 📦 <b>RELEASES</b> — v1.1.6 Beta </kbd></a>
+  <a href="https://omidomidvari.github.io/nebulavm/document/index.html"><kbd> 🟢 <b>LIVE DOCS &amp; SANDBOX</b> — Open Playground </kbd></a>
+  <a href="https://github.com/omidomidvari/nebulavm/releases"><kbd> 📦 <b>RELEASES</b> — v1.1.6 Beta </kbd></a>
   <a href="LICENSE"><kbd> ⚖️ <b>LICENSE</b> — GPL-3.0 </kbd></a>
 </p>
 
