@@ -3,12 +3,24 @@
 **License:** GNU General Public License v3 (GPL-3.0)
 
 <img src="image_4efeb987.jpg" width="600" />
-[![Live Docs & Sandbox](https://shields.io)](https://github.io)
-[![GitHub Release](https://shields.io)](https://github.com)
-[![License: GPL v3](https://shields.io)](https://gnu.org)
-[![TypeScript](https://shields.io)](https://github.com)
-[![Docker & K8s](https://shields.io)](https://github.com)
-[![Last Commit](https://shields.io)](https://github.com)
+<p>
+  <a href="https://github.io">
+    <img src="https://shields.io" alt="Live Docs & Sandbox" />
+  </a>
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="License: GPL v3" />
+  </a>
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="TypeScript" />
+  </a>
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="Docker & K8s" />
+  </a>
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="Last Commit" />
+  </a>
+</p>
+
 
 
 NebulaVM is a small 8-bit virtual machine implemented in TypeScript and
