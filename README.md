@@ -3,6 +3,12 @@
 **License:** GNU General Public License v3 (GPL-3.0)
 
 <img src="image_4efeb987.jpg" width="600" />
+[![Live Docs & Sandbox](https://shields.io)](https://github.io)
+[![GitHub Release](https://shields.io)](https://github.com)
+[![License: GPL v3](https://shields.io)](https://gnu.org)
+[![TypeScript](https://shields.io)](https://github.com)
+[![Docker & K8s](https://shields.io)](https://github.com)
+[![Last Commit](https://shields.io)](https://github.com)
 
 NebulaVM is a small 8-bit virtual machine implemented in TypeScript and
 JavaScript. It has two general-purpose registers (`A` and `B`), a program
