@@ -3,20 +3,19 @@
 **License:** GNU General Public License v3 (GPL-3.0)
 
 <img src="image_4efeb987.jpg" width="600" />
-<!-- Row 1: Action Badges (for-the-badge) -->
+<!-- Row 1: Action Badges -->
 <p>
-  <a href="https://github.io"><img src="https://shields.io" alt="Live Docs & Sandbox"></a>
-  <a href="https://github.io"><img src="https://shields.io" alt="Try Live VM"></a>
-  <a href="https://github.com"><img src="https://shields.io" alt="Releases"></a>
+  <a href="https://omidomidvari[DOT]github[DOT]io/nebulavm/"><img src="https://img[DOT]shields[DOT]io/badge/Docs-Live%20Site-2b9246?style=for-the-badge&logo=gitbook&logoColor=white" alt="Docs"></a>
+  <a href="https://omidomidvari[DOT]github[DOT]io/nebulavm/#playground"><img src="https://img[DOT]shields[DOT]io/badge/Live%20Sandbox-Try%20NebulaVM-6366f1?style=for-the-badge&logoColor=white" alt="Live Sandbox"></a>
+  <a href="https://github[DOT]com/omidomidvari/nebulavm/releases"><img src="https://img[DOT]shields[DOT]io/badge/Releases-v1.1.6%20Beta-555555?style=for-the-badge&logoColor=white" alt="Releases"></a>
 </p>
 
-<!-- Row 2: Compact Repo Stats (flat-square) -->
+<!-- Row 2: Compact Repo Stats -->
 <p>
-  <a href="https://github.com"><img src="https://shields.io" alt="GitHub Stars"></a>
-  <a href="LICENSE"><img src="https://shields.io" alt="License: GPL v3"></a>
-  <a href="https://github.com"><img src="https://shields.io" alt="TypeScript"></a>
-  <a href="https://github.com"><img src="https://shields.io" alt="Docker & K8s"></a>
-  <a href="https://github.com"><img src="https://shields.io" alt="Last Commit"></a>
+  <a href="https://github[DOT]com/omidomidvari/nebulavm"><img src="https://img[DOT]shields[DOT]io/github/stars/omidomidvari/nebulavm?style=flat-square" alt="GitHub Stars"></a>
+  <a href="LICENSE"><img src="https://img[DOT]shields[DOT]io/badge/License-GPL%20v3-3b82f6?style=flat-square" alt="License"></a>
+  <a href="https://github[DOT]com/omidomidvari/nebulavm"><img src="https://img[DOT]shields[DOT]io/badge/TypeScript-8--Bit%20VM-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"></a>
+  <a href="https://github[DOT]com/omidomidvari/nebulavm/commits/main"><img src="https://img[DOT]shields[DOT]io/github/last-commit/omidomidvari/nebulavm?style=flat-square" alt="Last Commit"></a>
 </p>
 
 
