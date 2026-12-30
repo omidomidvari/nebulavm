@@ -3,14 +3,20 @@
 **License:** GNU General Public License v3 (GPL-3.0)
 
 <img src="image_4efeb987.jpg" width="600" />
-[<kbd> 🟢 **LIVE DOCS & SANDBOX** — Open Playground </kbd>](./document/index.html)
-[<kbd> 📦 **RELEASES** — v1.1.6 Beta </kbd>](https://github.com)
-[<kbd> ⚖️ **LICENSE** — GPL-3.0 </kbd>](./LICENSE)
+<p>
+  <a href="https://omidomidvari[DOT]github[DOT]io/nebulavm/document/index[DOT]html"><kbd> 🟢 <b>LIVE DOCS &amp; SANDBOX</b> — Open Playground </kbd></a>
+  <a href="https://github[DOT]com/omidomidvari/nebulavm/releases"><kbd> 📦 <b>RELEASES</b> — v1.1.6 Beta </kbd></a>
+  <a href="LICENSE"><kbd> ⚖️ <b>LICENSE</b> — GPL-3.0 </kbd></a>
+</p>
 
-<br>
-
-<kbd> TypeScript </kbd> <kbd> 8-Bit CPU </kbd> <kbd> Custom Assembler </kbd> <kbd> Docker & K8s </kbd> <kbd> Zero Dependencies </kbd>
-
+<p>
+  <kbd> TypeScript </kbd>
+  <kbd> 8-Bit CPU </kbd>
+  <kbd> Custom Assembler </kbd>
+  <kbd> Docker &amp; K8s </kbd>
+  <kbd> Zero Dependencies </kbd>
+</p>
+ 
 
 
 
